@@ -1,7 +1,7 @@
 import webbrowser
 import requests
 import pywhatkit
-
+import subprocess
 
 
 def weather(city):
@@ -25,3 +25,23 @@ def play_youtube(video_name):
 
 def search_youtube(search_term):
     webbrowser.open(f"https://www.youtube.com/results?search_query={search_term}")
+
+def open_app(app_name):
+    executables = {
+        "calculator" : "calc.exe",
+        "notepad" : "notepad.exe",
+        "command prompt" : "cmd.exe",
+        "google chrome" : "chrome.exe",
+        "file explorer" : "explorer.exe",
+        "snipping tools" : "snippingtool.exe",
+        "spotify" : "spotify.exe"
+
+    }
+    if app_name in executables.keys():
+        if "command prompt" == app_name:
+            subprocess.Popen([executables[app_name]],creationflags= subprocess.CREATE_NEW_CONSOLE)
+        else:
+            subprocess.Popen([executables[app_name]])
+        return f"opening {app_name}"
+    else:
+        return f"I dont have the system path for {app_name} yet."

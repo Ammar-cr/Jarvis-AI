@@ -5,7 +5,7 @@ import time
 
 if __name__ == '__main__':
     speak("")
-    time.sleep(1)
+    time.sleep(1.5)
     print("jarvis is online and at your service")
     speak("Jarvis is online and at your service")
     while True:
@@ -36,5 +36,8 @@ if __name__ == '__main__':
                 elif action == "search_youtube":
                     speak(f"searching youtube for {target}")
                     features.search_youtube(target)
+                elif action == "open_app":
+                    answer = features.open_app(target)
+                    speak(answer)
                 elif action == "general_chat":
                     speak(target)

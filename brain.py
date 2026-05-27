@@ -18,10 +18,11 @@ def brain(Pcommand):
     1. "get_weather" (if they ask about weather, rain, temperature)
     2. "play_youtube" (if they explicitly ask to play a video/song on youtube)
     3. "search_youtube" (if they ask to search youtube for something)
-    4. "general_chat" (if they are just talking to you, asking a question, or greeting you)
+    4. "open_app" (if they ask to open a local app such as calculator,Notepad)
+    5. "general_chat" (if they are just talking to you, asking a question, or greeting you)
 
     Format your reply exactly like this:
-    {{"action": "chosen_action", "target": "the_city_or_search_term_or_your_reply"}}
+    {{"action": "chosen_action", "target": "the_city_or_search_term_or_the_local_app_or_your_reply"}}
     """
     try:
         brain_config = types.GenerateContentConfig(system_instruction=prompt, response_mime_type="application/json")
@@ -35,4 +36,4 @@ def brain(Pcommand):
         return {"action": "general_chat", "target": "I am sorry i am having some issues right now"}
 
 def testing_brain(Pcommand):
-    return {"action": "search_youtube", "target": "komagata Maru by cheema Y"}
+    return {"action": "open_app", "target": "spotify"}
