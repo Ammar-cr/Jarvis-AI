@@ -1,8 +1,11 @@
 from communication import speak, listen
 from brain import brain, testing_brain
 import features
+import time
 
 if __name__ == '__main__':
+    speak("")
+    time.sleep(1)
     print("jarvis is online and at your service")
     speak("Jarvis is online and at your service")
     while True:

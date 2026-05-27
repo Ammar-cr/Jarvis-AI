@@ -3,6 +3,8 @@ import win32com.client
 
 engine = win32com.client.Dispatch("SAPI.Spvoice")
 recognizer = sr.Recognizer()
+voices = engine.GetVoices()
+engine.Voice = voices.item(2)
 
 def speak(Ptext):
     engine.Speak(Ptext)
