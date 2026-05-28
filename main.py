@@ -21,8 +21,8 @@ if __name__ == '__main__':
                 break
             elif command and len(command) > 3:
                 print("Working on your command")
-                #decision = brain(command)
-                decision = testing_brain(command)
+                decision = brain(command)
+                #decision = testing_brain(command)
                 print(f"this is for debugging{decision}")
                 action = decision.get("action")
                 target = decision.get("target")
