@@ -1,11 +1,12 @@
 from PIL import Image
 from google import genai
 from google.genai import types
+import config
 import json
 
+from config import get_api_key
 
-
-client = genai.Client(api_key="AIzaSyC9KfcGwmsKqsXyxiZvFC-0VfUWFH4wRHQ")
+client = genai.Client(api_key= get_api_key("gemini_key"))
 prompt = f"""
 You are Jarvis, a highly efficient AI assistant.
 Analyze the user's input and choose the single best action from the schema below.

@@ -4,10 +4,13 @@ import pywhatkit
 import subprocess
 import datetime
 from PIL import ImageGrab
+import os
+import config
+from config import get_api_key
 
 
 def weather(city):
-    api_key = "89b21fe8459662306c84040ade615961"
+    api_key = get_api_key("weather_key")
     base_url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid={api_key}&units=metric"
     try:
         response = requests.get(base_url)
@@ -60,6 +63,7 @@ def current_date():
 
 def screenshot():
     screenshot = ImageGrab.grab()
-    file_path = "image_temp.png"
+    temp_dir = os.environ.get("TEMP")
+    file_path = os.path.join(temp_dir, "screenshot.png")
     screenshot.save(file_path)
     return file_path

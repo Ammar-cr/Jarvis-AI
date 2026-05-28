@@ -9,7 +9,8 @@ pygame.mixer.init()
 recognizer = sr.Recognizer()
 
 def speak(Ptext):
-    audio_file = "temp_response.mp3"
+    temp_dir = os.environ.get("TEMP")
+    audio_file = os.path.join(temp_dir, "temp_response.mp3")
     voice = "en-US-JennyNeural"
     try:
         command = [
