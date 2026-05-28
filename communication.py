@@ -1,13 +1,32 @@
+import os
+os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "1"
 import speech_recognition as sr
-import win32com.client
+import subprocess
+import pygame
+import time
 
-engine = win32com.client.Dispatch("SAPI.Spvoice")
+pygame.mixer.init()
 recognizer = sr.Recognizer()
-voices = engine.GetVoices()
-engine.Voice = voices.item(2)
 
 def speak(Ptext):
-    engine.Speak(Ptext)
+    audio_file = "temp_response.mp3"
+    voice = "en-US-JennyNeural"
+    try:
+        command = [
+            "edge-tts",
+            "--voice", voice,
+            "--text", Ptext,
+            "--write-media", audio_file
+        ]
+        subprocess.run(command)
+        pygame.mixer.music.load(audio_file)
+        pygame.mixer.music.play()
+        while pygame.mixer.music.get_busy():
+            time.sleep(0.1)
+        pygame.mixer.music.unload()
+    except Exception as e:
+        print(f"Error: {e}")
+
 def listen():
     try:
         with sr.Microphone() as microphone:
@@ -16,8 +35,8 @@ def listen():
         command = recognizer.recognize_google(audio).lower()
         print(command)
         return command
-    except Exception as e:
-        print(f"Error: {e}")
+    except:
+        print(f"could not hear you")
         return ""
 if __name__ == "__main__":
     text = listen()

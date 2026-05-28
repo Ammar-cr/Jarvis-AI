@@ -34,4 +34,4 @@ def brain(Pcommand):
         return {"action": "general_chat", "target": "I am sorry i am having some issues right now"}
 
 def testing_brain(Pcommand):
-    return {"action": "get_date", "target": "spotify"}
+    return {"action": "general_chat", "target": "ohhnnh yeahhhh baby"}
