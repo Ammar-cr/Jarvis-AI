@@ -38,6 +38,13 @@ def listen():
     except:
         print(f"could not hear you")
         return ""
+
+def acknowledgment():
+    try:
+        ding = pygame.mixer.Sound("ding.wav")
+        ding.play()
+    except Exception as e:
+        print(f"Audio ux error: {e}")
 if __name__ == "__main__":
     text = listen()
     speak(text)

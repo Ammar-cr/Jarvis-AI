@@ -1,4 +1,4 @@
-from communication import speak, listen
+from communication import speak, listen, acknowledgment
 from brain import brain, testing_brain, image_recognition
 import features
 import time
@@ -9,18 +9,20 @@ if __name__ == '__main__':
     while True:
         print("waiting for the wake command (jarvis)...")
         word = listen()
+        acknowledgment()
         if "jarvis" in word:
             speak("Yes sir")
             print("jarvis is waiting for your command")
             command = listen()
+            acknowledgment()
             if "bye" in command:
                 speak("have a good day sir")
                 print("jarvis is now going to sleep")
                 break
             elif command and len(command) > 3:
                 print("Working on your command")
-                decision = brain(command)
-                #decision = testing_brain(command)
+                #decision = brain(command)
+                decision = testing_brain(command)
                 print(f"this is for debugging{decision}")
                 action = decision.get("action")
                 target = decision.get("target")
