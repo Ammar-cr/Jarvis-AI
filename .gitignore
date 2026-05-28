@@ -1,3 +1,7 @@
 .idea/
 .venv/
 __pycache__/
+config.json
+build/
+dist/
+*.spec
