@@ -1,9 +1,10 @@
 import os
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "1"
 import speech_recognition as sr
-import subprocess
 import pygame
 import time
+import edge_tts
+import asyncio
 
 pygame.mixer.init()
 recognizer = sr.Recognizer()
@@ -13,13 +14,10 @@ def speak(Ptext):
     audio_file = os.path.join(temp_dir, "temp_response.mp3")
     voice = "en-US-JennyNeural"
     try:
-        command = [
-            "edge-tts",
-            "--voice", voice,
-            "--text", Ptext,
-            "--write-media", audio_file
-        ]
-        subprocess.run(command)
+        async def _generate_audio():
+            communicate = edge_tts.Communicate(Ptext, voice)
+            await communicate.save(audio_file)
+        asyncio.run(_generate_audio())
         pygame.mixer.music.load(audio_file)
         pygame.mixer.music.play()
         while pygame.mixer.music.get_busy():
