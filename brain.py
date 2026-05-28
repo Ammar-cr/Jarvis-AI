@@ -20,6 +20,8 @@ def brain(Pcommand):
     3. "search_youtube" (if they ask to search youtube for something)
     4. "open_app" (if they ask to open a local app such as calculator,Notepad)
     5. "general_chat" (if they are just talking to you, asking a question, or greeting you)
+    6. "get_time" (if they ask for the current time)
+    7. "get_date" (if they ask for today's date, day or year)
 
     Format your reply exactly like this:
     {{"action": "chosen_action", "target": "the_city_or_search_term_or_the_local_app_or_your_reply"}}
@@ -36,4 +38,4 @@ def brain(Pcommand):
         return {"action": "general_chat", "target": "I am sorry i am having some issues right now"}
 
 def testing_brain(Pcommand):
-    return {"action": "open_app", "target": "spotify"}
+    return {"action": "get_date", "target": "spotify"}

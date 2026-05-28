@@ -2,7 +2,7 @@ import webbrowser
 import requests
 import pywhatkit
 import subprocess
-
+import datetime
 
 def weather(city):
     api_key = "89b21fe8459662306c84040ade615961"
@@ -45,3 +45,13 @@ def open_app(app_name):
         return f"opening {app_name}"
     else:
         return f"I dont have the system path for {app_name} yet."
+
+def current_time():
+    now = datetime.datetime.now()
+    human_readable = now.strftime("%I:%M %p")
+    return f"Current time is {human_readable}"
+
+def current_date():
+    now = datetime.datetime.now()
+    human_readable = now.strftime("%A, %B %d, %Y")
+    return f"today is {human_readable}"

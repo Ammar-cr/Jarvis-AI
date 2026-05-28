@@ -39,5 +39,13 @@ if __name__ == '__main__':
                 elif action == "open_app":
                     answer = features.open_app(target)
                     speak(answer)
+                elif action == "get_time":
+                    report = features.current_time()
+                    speak(report)
+                    print(report)
+                elif action == "get_date":
+                    report = features.current_date()
+                    speak(report)
+                    print(report)
                 elif action == "general_chat":
                     speak(target)
