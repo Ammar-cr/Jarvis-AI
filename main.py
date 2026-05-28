@@ -1,8 +1,8 @@
 from communication import speak, listen
-from brain import brain, testing_brain
+from brain import brain, testing_brain, image_recognition
 import features
 import time
-
+import os
 if __name__ == '__main__':
     print("jarvis is online and at your service")
     speak("Jarvis is online and at your service")
@@ -19,8 +19,8 @@ if __name__ == '__main__':
                 break
             elif command and len(command) > 3:
                 print("Working on your command")
-                #decision = brain(command)
-                decision = testing_brain(command)
+                decision = brain(command)
+                #decision = testing_brain(command)
                 print(f"this is for debugging{decision}")
                 action = decision.get("action")
                 target = decision.get("target")
@@ -45,5 +45,12 @@ if __name__ == '__main__':
                     report = features.current_date()
                     speak(report)
                     print(report)
+                elif action == "analyze_screen":
+                    speak("taking a look at your screen sir")
+                    image_path = features.screenshot()
+                    analysis = image_recognition(target, image_path)
+                    speak(analysis)
+                    print(analysis)
+                    os.remove(image_path)
                 elif action == "general_chat":
                     speak(target)

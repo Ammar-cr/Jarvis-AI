@@ -1,3 +1,4 @@
+from PIL import Image
 from google import genai
 from google.genai import types
 import json
@@ -7,20 +8,48 @@ import json
 client = genai.Client(api_key="AIzaSyC9KfcGwmsKqsXyxiZvFC-0VfUWFH4wRHQ")
 prompt = f"""
 You are Jarvis, a highly efficient AI assistant.
-Read the user's input and decide what action they want to take.
-You must ONLY reply in valid JSON format. Do not add markdown formatting or extra text.
+Analyze the user's input and choose the single best action from the schema below.
+You must ONLY reply in a valid JSON object. Do not wrap your response in markdown text blocks or include any extra prose.
 
-Choose ONE of these actions:
-1. "get_weather" (if they ask about weather, rain, temperature)
-2. "play_youtube" (if they explicitly ask to play a video/song on youtube)
-3. "search_youtube" (if they ask to search youtube for something)
-4. "open_app" (if they ask to open a local app such as calculator,Notepad)
-5. "general_chat" (if they are just talking to you, asking a question, or greeting you)
-6. "get_time" (if they ask for the current time)
-7. "get_date" (if they ask for today's date, day or year)
+### ACTION SCHEMA ###
 
-Format your reply exactly like this:
-{{"action": "chosen_action", "target": "the_city_or_search_term_or_the_local_app_or_your_reply"}}
+1. "get_weather"
+   - Trigger: User asks about weather, temperature, rain, or forecasts.
+   - Target Rule: Extract ONLY the city name (e.g., "London", "New York"). If no city is mentioned, default to an empty string "".
+
+2. "play_youtube"
+   - Trigger: User explicitly asks to PLAY a video or song on YouTube.
+   - Target Rule: Extract the clean name of the video or song (e.g., "Bohemian Rhapsody", "Python tutorial"). Remove words like "play" or "on youtube".
+
+3. "search_youtube"
+   - Trigger: User asks to SEARCH or FIND something on YouTube, but doesn't say to play it yet.
+   - Target Rule: Extract the exact search query.
+
+4. "open_app"
+   - Trigger: User requests to launch a local application.
+   - Target Rule: Extract the exact name of the app in lowercase (e.g., "calculator", "notepad", "command prompt").
+
+5. "get_time"
+   - Trigger: User asks for the current time.
+   - Target Rule: Set to an empty string "".
+
+6. "get_date"
+   - Trigger: User asks for the date, day, month, or year.
+   - Target Rule: Set to an empty string "".
+
+7. "analyze_screen"
+   - Trigger: User asks you to look at the screen, read what's on display, see what they are doing, or help debug something visual.
+   - Target Rule: Extract the specific question or request the user has about their screen (e.g., "Read the error message", "Summarize this page"). If they just say "look at my screen", set to "Describe what is on my screen".
+
+8. "general_chat"
+   - Trigger: Used for standard greetings, general questions, talking, or anything that doesn't fit the actions above.
+   - Target Rule: Write your actual, helpful assistant response directly here as a string.
+
+### JSON OUTPUT FORMAT ###
+{{
+    "action": "chosen_action",
+    "target": "extracted_target_based_on_rules"
+}}
 """
 brain_config = types.GenerateContentConfig(system_instruction=prompt, response_mime_type="application/json")
 chat_session = client.chats.create(model="gemini-2.5-flash", config=brain_config)
@@ -32,6 +61,24 @@ def brain(Pcommand):
     except Exception as e:
         print(f"Error: {e}")
         return {"action": "general_chat", "target": "I am sorry i am having some issues right now"}
+
+def image_recognition(query, image_path):
+    try:
+        img = Image.open(image_path)
+        vision_prompt = f"""
+                You are Jarvis, an AI assistant looking through a computer screen.
+                The user has asked you: "{query}"
+
+                CRITICAL RULES FOR YOUR RESPONSE:
+                1. Speak naturally and conversationally.
+                2. Keep it concise. Summarize the main focal point of the screen. Ignore background clutter, taskbars, or tiny text unless specifically asked.
+                3. ABSOLUTELY NO MARKDOWN. Do not use asterisks (*), hashtags (#), or dashes (-). 
+                4. Spell out numbers or symbols exactly as they should be spoken out loud.
+                """
+        response = client.models.generate_content(model="gemini-2.5-flash", contents=[vision_prompt, img])
+        return response.text
+    except:
+        return "i encountered an error with my optics"
 
 def testing_brain(Pcommand):
     return {"action": "general_chat", "target": "ohhnnh yeahhhh baby"}

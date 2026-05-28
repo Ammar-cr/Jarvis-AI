@@ -3,6 +3,8 @@ import requests
 import pywhatkit
 import subprocess
 import datetime
+from PIL import ImageGrab
+
 
 def weather(city):
     api_key = "89b21fe8459662306c84040ade615961"
@@ -55,3 +57,9 @@ def current_date():
     now = datetime.datetime.now()
     human_readable = now.strftime("%A, %B %d, %Y")
     return f"today is {human_readable}"
+
+def screenshot():
+    screenshot = ImageGrab.grab()
+    file_path = "image_temp.png"
+    screenshot.save(file_path)
+    return file_path
