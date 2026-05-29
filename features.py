@@ -1,3 +1,5 @@
+import sys
+sys.coinit_flags = 2
 import webbrowser
 import requests
 import pywhatkit
@@ -7,9 +9,11 @@ import os
 from config import get_api_key
 import path_scanner
 from path_scanner import TARGET_PROGRAMS
+import psutil
+from pywinauto import Application
+from pywinauto.keyboard import send_keys
 
 app_registry = path_scanner.load_apps_registry()
-
 
 def weather(city):
     api_key = get_api_key("weather_key")
@@ -33,28 +37,53 @@ def play_youtube(video_name):
 def search_youtube(search_term):
     webbrowser.open(f"https://www.youtube.com/results?search_query={search_term}")
 
+def focus_window(exe_name, app_name):
+    try:
+        send_keys('{VK_MENU}')
+        pids = []
+        for process in psutil.process_iter(['name', 'pid']):
+            if process.info["name"] and process.info["name"].lower() == exe_name.lower():
+                pids.append(process.info["pid"])
+
+        for pid in pids:
+            try:
+                app = Application(backend="uia").connect(process=pid, timeout=0.5)
+                app.top_window().set_focus()
+                print(f"Brought {app_name} to the front")
+                return True
+            except Exception:
+                continue
+        print(f"{app_name} is running in the background but has no visible window")
+        return False
+    except Exception as e:
+        print(f"focus error: {e}")
+        return False
+
 def open_app(app_name):
-
-    print("\n--- DEBUG TRAP ---")
-    print(f"Raw target from Gemini: >{app_name}<")  # The brackets will reveal hidden spaces
-    print(f"Is it in the dictionary?: {app_name in TARGET_PROGRAMS}")
-    print("------------------\n")
-
-        # ... the rest of your normal function ...
     clean_app_name = app_name.lower().strip()
     exe_path = app_registry.get(clean_app_name)
     if exe_path:
-        try:
-            os.startfile(exe_path)
-            return f"opening {clean_app_name}"
-        except Exception as e:
-            print(f"Error: {e}")
+        exe_name = os.path.basename(exe_path)
+        if focus_window(exe_name, clean_app_name):
+            return f"{clean_app_name} is already running Bringing it to the front"
+        else:
+            try:
+                os.startfile(exe_path)
+                return f"opening {clean_app_name}"
+            except Exception as e:
+                print(f"Error: {e}")
+                return f"could not open {clean_app_name}"
     else:
+        native_exe = TARGET_PROGRAMS.get(clean_app_name)
+        target_file = native_exe if native_exe else f"{clean_app_name}.exe"
+        if focus_window(target_file, clean_app_name):
+            return f"{clean_app_name} is already running bringing it to the front"
         try:
-            os.startfile(f"{clean_app_name}.exe")
+            os.startfile(f"{target_file}.exe")
             return f"opening {clean_app_name}"
         except Exception as e:
             print(f"Error: {e}")
+            return f"could not open {clean_app_name}"
 
 def current_time():
     now = datetime.datetime.now()
