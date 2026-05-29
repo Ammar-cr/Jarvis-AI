@@ -82,4 +82,4 @@ def image_recognition(query, image_path):
         return "i encountered an error with my optics"
 
 def testing_brain(Pcommand):
-    return {"action": "open_app", "target": "snipping tool"}
+    return {"action": "open_app", "target": "google chrome"}

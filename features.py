@@ -1,4 +1,6 @@
 import sys
+import warnings
+warnings.simplefilter("ignore", category=UserWarning)
 sys.coinit_flags = 2
 import webbrowser
 import requests
@@ -12,6 +14,8 @@ from path_scanner import TARGET_PROGRAMS
 import psutil
 from pywinauto import Application
 from pywinauto.keyboard import send_keys
+import win32gui
+import win32process
 
 app_registry = path_scanner.load_apps_registry()
 
@@ -40,12 +44,21 @@ def search_youtube(search_term):
 def focus_window(exe_name, app_name):
     try:
         send_keys('{VK_MENU}')
-        pids = []
+        target_pids = []
         for process in psutil.process_iter(['name', 'pid']):
             if process.info["name"] and process.info["name"].lower() == exe_name.lower():
-                pids.append(process.info["pid"])
-
-        for pid in pids:
+                target_pids.append(process.info["pid"])
+        if not target_pids:
+            return False
+        visible_pids = set()
+        def enum_window_callback(hwnd, _):
+            if win32gui.IsWindowVisible(hwnd) and win32gui.GetWindowText(hwnd):
+                _,pid = win32process.GetWindowThreadProcessId(hwnd)
+                visible_pids.add(pid)
+            return True
+        win32gui.EnumWindows(enum_window_callback, None)
+        real_pids = [pid for pid in target_pids if pid in visible_pids]
+        for pid in real_pids:
             try:
                 app = Application(backend="uia").connect(process=pid, timeout=0.5)
                 app.top_window().set_focus()
