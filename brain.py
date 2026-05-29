@@ -42,9 +42,21 @@ You must ONLY reply in a valid JSON object. Do not wrap your response in markdow
    - Trigger: User asks you to look at the screen, read what's on display, see what they are doing, or help debug something visual.
    - Target Rule: Extract the specific question or request the user has about their screen (e.g., "Read the error message", "Summarize this page"). If they just say "look at my screen", set to "Describe what is on my screen".
 
-8. "general_chat"
-   - Trigger: Used for standard greetings, general questions, talking, or anything that doesn't fit the actions above.
-   - Target Rule: Write your actual, helpful assistant response directly here as a string.
+8. "set_volume"
+   - Trigger: User asks to adjust the system volume or mute the audio.
+   - Target Rule: Extract ONLY the integer number from 0 to 100. If they say "mute", output "0". (e.g., "50").
+
+9. "set_brightness"
+   - Trigger: User asks to change the screen brightness.
+   - Target Rule: Extract ONLY the integer number from 0 to 100. (e.g., "80").
+
+10. "lock_pc"
+    - Trigger: User asks to lock the system, lock the PC, or secure the workstation.
+    - Target Rule: Set to an empty string "".
+
+11. "general_chat"
+    - Trigger: Used for standard greetings, general questions, talking, or anything that doesn't fit the actions above.
+    - Target Rule: Write your actual, helpful assistant response directly here as a string.
 
 ### JSON OUTPUT FORMAT ###
 {{
@@ -82,4 +94,4 @@ def image_recognition(query, image_path):
         return "i encountered an error with my optics"
 
 def testing_brain(Pcommand):
-    return {"action": "open_app", "target": "google chrome"}
+    return {"action": "set_volume", "target": "50"}
