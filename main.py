@@ -15,6 +15,7 @@ if __name__ == '__main__':
             while True:
                 print("jarvis is waiting for your command")
                 command = listen()
+                acknowledgment()
                 if "bye" in command:
                     speak("have a good day sir")
                     print("jarvis is now going to sleep")
@@ -22,7 +23,6 @@ if __name__ == '__main__':
                 if not command or len(command) <= 3:
                     print("No command detected going in standby mode")
                     break
-                acknowledgment()
                 print("Working on your command")
                 #decision = brain(command)
                 decision = testing_brain(command)

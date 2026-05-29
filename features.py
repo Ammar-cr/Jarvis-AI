@@ -1,12 +1,14 @@
 import webbrowser
 import requests
 import pywhatkit
-import subprocess
 import datetime
 from PIL import ImageGrab
 import os
-import config
 from config import get_api_key
+import path_scanner
+from path_scanner import TARGET_PROGRAMS
+
+app_registry = path_scanner.load_apps_registry()
 
 
 def weather(city):
@@ -32,24 +34,27 @@ def search_youtube(search_term):
     webbrowser.open(f"https://www.youtube.com/results?search_query={search_term}")
 
 def open_app(app_name):
-    executables = {
-        "calculator" : "calc.exe",
-        "notepad" : "notepad.exe",
-        "command prompt" : "cmd.exe",
-        "google chrome" : "chrome.exe",
-        "file explorer" : "explorer.exe",
-        "snipping tools" : "snippingtool.exe",
-        "spotify" : "spotify.exe"
 
-    }
-    if app_name in executables.keys():
-        if "command prompt" == app_name:
-            subprocess.Popen([executables[app_name]],creationflags= subprocess.CREATE_NEW_CONSOLE)
-        else:
-            subprocess.Popen([executables[app_name]])
-        return f"opening {app_name}"
+    print("\n--- DEBUG TRAP ---")
+    print(f"Raw target from Gemini: >{app_name}<")  # The brackets will reveal hidden spaces
+    print(f"Is it in the dictionary?: {app_name in TARGET_PROGRAMS}")
+    print("------------------\n")
+
+        # ... the rest of your normal function ...
+    clean_app_name = app_name.lower().strip()
+    exe_path = app_registry.get(clean_app_name)
+    if exe_path:
+        try:
+            os.startfile(exe_path)
+            return f"opening {clean_app_name}"
+        except Exception as e:
+            print(f"Error: {e}")
     else:
-        return f"I dont have the system path for {app_name} yet."
+        try:
+            os.startfile(f"{clean_app_name}.exe")
+            return f"opening {clean_app_name}"
+        except Exception as e:
+            print(f"Error: {e}")
 
 def current_time():
     now = datetime.datetime.now()
