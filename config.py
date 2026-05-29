@@ -10,7 +10,7 @@ def get_api_key(pAPI):
         weather_key = input("Enter your weather map API key: ")
         with open(CONFIG_FILE,"w") as f:
             json.dump({"gemini_key":gemini_key,"weather_key":weather_key},f)
-            print("---JARVIS IS READY TO OPERATE")
+            print("---JARVIS IS READY TO OPERATE---")
     with open(CONFIG_FILE,"r") as f:
         config = json.load(f)
         if pAPI == "gemini_key":

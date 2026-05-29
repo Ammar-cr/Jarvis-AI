@@ -82,4 +82,4 @@ def image_recognition(query, image_path):
         return "i encountered an error with my optics"
 
 def testing_brain(Pcommand):
-    return {"action": "general_chat", "target": "ohhnnh yeahhhh baby"}
+    return {"action": "general_chat", "target": "my name is Jarvis"}
