@@ -58,6 +58,11 @@ You must ONLY reply in a valid JSON object. Do not wrap your response in markdow
     - Trigger: Used for standard greetings, general questions, talking, or anything that doesn't fit the actions above.
     - Target Rule: Write your actual, helpful assistant response directly here as a string.
 
+12. "set_alarm"
+    - Trigger: User asks to set an alarm, wake them up, or set a timer for a specific time.
+    - Target Rule: Extract the exact time requested and convert it to 24-hour "HH:MM" format. 
+      (e.g., "Set alarm for 7:30 AM" -> "07:30". "Wake me up at 2 PM" -> "14:00").
+
 ### JSON OUTPUT FORMAT ###
 {{
     "action": "chosen_action",
@@ -94,4 +99,4 @@ def image_recognition(query, image_path):
         return "i encountered an error with my optics"
 
 def testing_brain(Pcommand):
-    return {"action": "set_volume", "target": "50"}
+    return {"action": "set_alarm", "target": "00:14"}

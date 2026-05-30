@@ -1,6 +1,7 @@
 import system_controls
 from communication import speak, listen, acknowledgment
 from brain import brain, testing_brain, image_recognition
+import alarm_engine
 import app_manager
 import os
 if __name__ == '__main__':
@@ -65,6 +66,9 @@ if __name__ == '__main__':
                     speak(result)
                 elif action == "set_brightness":
                     result = system_controls.set_brightness(target)
+                    speak(result)
+                elif action == "set_alarm":
+                    result = alarm_engine.set_alarm(target)
                     speak(result)
                 elif action == "general_chat":
                     speak(target)
