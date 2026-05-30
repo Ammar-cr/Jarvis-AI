@@ -3,47 +3,44 @@ import datetime
 import threading
 import os
 import pygame
-from pynput import keyboard  # NEW: The modern input bridge
+from pynput import keyboard
+from utility import get_resource_path
 
 pygame.mixer.init()
 
 
 def alarm_monitor(alarm_time, audio_path):
-    print(f"[SYSTEM] Alarm set for {alarm_time}. Running in background...")
+    print(f"Alarm set for {alarm_time}")
 
     while True:
         current_time = datetime.datetime.now().strftime("%H:%M")
 
         if current_time == alarm_time:
-            print(f"\n[SYSTEM] ALARM RINGING FOR {alarm_time}!")
+            print(f"ALARM RINGING FOR {alarm_time}!")
 
-            if os.path.exists(audio_path):
-                pygame.mixer.music.load(audio_path)
+            safe_audio_path = get_resource_path(audio_path)
+
+            if os.path.exists(safe_audio_path):
+                pygame.mixer.music.load(safe_audio_path)
                 pygame.mixer.music.play()
-                print("[SYSTEM] Audio playing. Press F9 to stop the alarm.")
+                print("Press ESC to stop the alarm.")
 
-                # --- THE PYNPUT KILL SWITCH ---
                 def on_press(key):
-                    # Listen specifically for the F9 key
                     if key == keyboard.Key.esc:
-                        print("\n[SYSTEM] KILL SWITCH ENGAGED. Silencing alarm.")
+                        print("Silencing alarm.")
                         pygame.mixer.music.stop()
-                        return False  # Returning False automatically kills the listener
+                        return False
 
-                # Start the background keyboard listener
                 listener = keyboard.Listener(on_press=on_press)
                 listener.start()
 
-                # Keep the thread alive while music plays AND the listener hasn't been killed
                 while pygame.mixer.music.get_busy() and listener.is_alive():
                     time.sleep(0.1)
 
-                # Cleanup just to be safe
                 listener.stop()
-                # ------------------------------
 
             else:
-                print(f"[SYSTEM] Could not find the audio file: {audio_path}")
+                print(f"Could not find the audio file: {safe_audio_path}")
             break
 
         time.sleep(1)

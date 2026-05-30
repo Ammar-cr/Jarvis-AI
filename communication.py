@@ -5,7 +5,7 @@ import pygame
 import time
 import edge_tts
 import asyncio
-
+from utility import get_resource_path
 pygame.mixer.init()
 recognizer = sr.Recognizer()
 
@@ -40,7 +40,8 @@ def listen():
 
 def acknowledgment():
     try:
-        ding = pygame.mixer.Sound("ding.wav")
+        safe_ding_path = get_resource_path("ding.wav")
+        ding = pygame.mixer.Sound(safe_ding_path)
         ding.play()
     except Exception as e:
         print(f"Audio ux error: {e}")
