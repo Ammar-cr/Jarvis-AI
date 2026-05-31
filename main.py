@@ -1,9 +1,12 @@
+import os
+import warnings
+os.environ["HF_HUB_DISABLE_SYMLINKS_WARNINGS"] = "1"
+warnings.filterwarnings("ignore", category=UserWarning)
 import system_controls
 from communication import speak, listen, acknowledgment, wait_for_wake_word
 from brain import brain, testing_brain, image_recognition
 import alarm_engine
 import app_manager
-import os
 import sys
 if __name__ == '__main__':
     print("jarvis is online and at your service")

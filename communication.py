@@ -9,11 +9,13 @@ from utility import get_resource_path
 import pyaudio
 import numpy as np
 from openwakeword.model import Model
+from faster_whisper import WhisperModel
+from piper.voice import PiperVoice
 pygame.mixer.init()
 recognizer = sr.Recognizer()
 jarvis_model_path = get_resource_path("hey_jarvis_v0.1.onnx")
 wake_model = Model(wakeword_models=[jarvis_model_path], inference_framework= "onnx")
-
+whisper_model = WhisperModel("base.en", device="cpu", compute_type="int8")
 def wait_for_wake_word():
     audio = pyaudio.PyAudio()
     mic_stream = audio.open(format=pyaudio.paInt16, channels=1, rate=16000, input=True, frames_per_buffer=1280)
@@ -58,16 +60,22 @@ def speak(Ptext):
         print(f"Speech Error: {e}")
 
 def listen():
-    try:
-        with sr.Microphone() as microphone:
-            audio = recognizer.listen(microphone, timeout=5)
-        print("recognizing...")
-        command = recognizer.recognize_google(audio).lower()
-        print(command)
-        return command
-    except:
-        return ""
+    with sr.Microphone(sample_rate=16000) as microphone:
+        try:
+            audio = recognizer.listen(microphone, timeout=5, phrase_time_limit=15)
+            print("recognizing...")
+            raw_data = np.frombuffer(audio.get_raw_data(), dtype=np.int16)
+            audio_np = raw_data.astype(np.float32) / 32768.0
+            segments, info = whisper_model.transcribe(audio_np, beam_size=5)
+            command = "".join([segment.text for segment in segments]).strip().lower()
+            print(command)
+            return command
 
+        except sr.WaitTimeoutError:
+            return ""
+        except Exception as e:
+            print(f"Listening Error: {e}")
+            return ""
 def acknowledgment():
     try:
         safe_ding_path = get_resource_path("ding.wav")
