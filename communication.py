@@ -6,12 +6,37 @@ import time
 import edge_tts
 import asyncio
 from utility import get_resource_path
+import pyaudio
+import numpy as np
+from openwakeword.model import Model
 pygame.mixer.init()
 recognizer = sr.Recognizer()
+jarvis_model_path = get_resource_path("hey_jarvis_v0.1.onnx")
+wake_model = Model(wakeword_models=[jarvis_model_path], inference_framework= "onnx")
+
+def wait_for_wake_word():
+    audio = pyaudio.PyAudio()
+    mic_stream = audio.open(format=pyaudio.paInt16, channels=1, rate=16000, input=True, frames_per_buffer=1280)
+    wake_model.reset()
+    for _ in range(5):
+        mic_stream.read(1280, exception_on_overflow=False )
+    print("waiting for the wake command (Hey jarvis)...")
+    try:
+        while True:
+            pcm = np.frombuffer(mic_stream.read(1280, exception_on_overflow= False), dtype=np.int16)
+            prediction = wake_model.predict(pcm)
+            for model_name, score in prediction.items():
+                if score > 0.5:
+                    return True
+    finally:
+        mic_stream.stop_stream()
+        mic_stream.close()
+        audio.terminate()
 
 def speak(Ptext):
     temp_dir = os.environ.get("TEMP")
-    audio_file = os.path.join(temp_dir, "temp_response.mp3")
+    unique_filename = f"temp_response_{int(time.time() * 1000)}.mp3"
+    audio_file = os.path.join(temp_dir, unique_filename)
     voice = "en-US-JennyNeural"
     try:
         async def _generate_audio():
@@ -22,9 +47,15 @@ def speak(Ptext):
         pygame.mixer.music.play()
         while pygame.mixer.music.get_busy():
             time.sleep(0.1)
+        pygame.mixer.music.stop()
         pygame.mixer.music.unload()
+        if os.path.exists(audio_file):
+            try:
+                os.remove(audio_file)
+            except Exception:
+                pass
     except Exception as e:
-        print(f"Error: {e}")
+        print(f"Speech Error: {e}")
 
 def listen():
     try:
@@ -35,7 +66,6 @@ def listen():
         print(command)
         return command
     except:
-        print(f"could not hear you")
         return ""
 
 def acknowledgment():
