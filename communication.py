@@ -10,7 +10,6 @@ import pyaudio
 import numpy as np
 from openwakeword.model import Model
 from faster_whisper import WhisperModel
-from piper.voice import PiperVoice
 pygame.mixer.init()
 recognizer = sr.Recognizer()
 jarvis_model_path = get_resource_path("hey_jarvis_v0.1.onnx")

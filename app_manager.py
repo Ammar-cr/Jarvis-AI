@@ -92,7 +92,7 @@ def open_app(app_name):
         if focus_window(target_file, clean_app_name):
             return f"{clean_app_name} is already running bringing it to the front"
         try:
-            os.startfile(f"{target_file}.exe")
+            os.startfile(target_file)
             return f"opening {clean_app_name}"
         except Exception as e:
             print(f"Error: {e}")
