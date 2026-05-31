@@ -4,6 +4,7 @@ from brain import brain, testing_brain, image_recognition
 import alarm_engine
 import app_manager
 import os
+import sys
 if __name__ == '__main__':
     print("jarvis is online and at your service")
     speak("Jarvis is online and at your service")
@@ -18,7 +19,7 @@ if __name__ == '__main__':
             if "bye" in command:
                 speak("have a good day sir")
                 print("jarvis is now going to sleep")
-                exit()
+                sys.exit(0)
             if not command or len(command) <= 3:
                 print("No command detected going in standby mode")
                 break
