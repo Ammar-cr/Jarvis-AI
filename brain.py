@@ -1,11 +1,9 @@
 from PIL import Image
 from google import genai
 from google.genai import types
-import config
 import json
-
 from config import get_api_key
-
+import time
 client = genai.Client(api_key= get_api_key("gemini_key"))
 prompt = f"""
 You are Jarvis, a highly efficient AI assistant.
@@ -71,7 +69,15 @@ You must ONLY reply in a valid JSON object. Do not wrap your response in markdow
 """
 brain_config = types.GenerateContentConfig(system_instruction=prompt, response_mime_type="application/json")
 chat_session = client.chats.create(model="gemini-2.5-flash", config=brain_config)
+last_interaction_time = time.time()
 def brain(Pcommand):
+    global last_interaction_time, chat_session
+    current_time = time.time()
+    if (current_time - last_interaction_time) >= 900:
+        print("it has been 15 minutes since the last command. Wiping context...")
+        chat_session = client.chats.create(model="gemini-2.5-flash", config=brain_config)
+        last_interaction_time = current_time
+    last_interaction_time = current_time
     try:
         response = chat_session.send_message(Pcommand)
         return json.loads(response.text)

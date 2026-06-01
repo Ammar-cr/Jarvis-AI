@@ -65,7 +65,7 @@ def listen():
             print("recognizing...")
             raw_data = np.frombuffer(audio.get_raw_data(), dtype=np.int16)
             audio_np = raw_data.astype(np.float32) / 32768.0
-            segments, info = whisper_model.transcribe(audio_np, beam_size=5)
+            segments, info = whisper_model.transcribe(audio_np, beam_size=5, vad_filter=True)
             command = "".join([segment.text for segment in segments]).strip().lower()
             print(command)
             return command
