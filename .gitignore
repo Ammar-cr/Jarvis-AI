@@ -3,6 +3,8 @@
 __pycache__/
 config.json
 apps.json
+sandbox.py
+test.json
 build/
 dist/
 *.spec

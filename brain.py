@@ -5,7 +5,7 @@ import json
 from config import get_api_key
 import time
 client = genai.Client(api_key= get_api_key("gemini_key"))
-prompt = f"""
+prompt = """
 You are Jarvis, a highly efficient AI assistant.
 Analyze the user's input and choose the single best action from the schema below.
 You must ONLY reply in a valid JSON object. Do not wrap your response in markdown text blocks or include any extra prose.
@@ -62,10 +62,10 @@ You must ONLY reply in a valid JSON object. Do not wrap your response in markdow
       (e.g., "Set alarm for 7:30 AM" -> "07:30". "Wake me up at 2 PM" -> "14:00").
 
 ### JSON OUTPUT FORMAT ###
-{{
+{
     "action": "chosen_action",
     "target": "extracted_target_based_on_rules"
-}}
+}
 """
 brain_config = types.GenerateContentConfig(system_instruction=prompt, response_mime_type="application/json")
 chat_session = client.chats.create(model="gemini-2.5-flash", config=brain_config)
@@ -80,11 +80,11 @@ def brain(Pcommand):
     last_interaction_time = current_time
     try:
         response = chat_session.send_message(Pcommand)
-        return json.loads(response.text)
+        return response.text
 
     except Exception as e:
         print(f"Error: {e}")
-        return {"action": "general_chat", "target": "I am sorry i am having some issues right now"}
+        return '{"action": "general_chat", "target": "I am sorry i am having some issues right now"}'
 
 def image_recognition(query, image_path):
     try:
@@ -103,6 +103,17 @@ def image_recognition(query, image_path):
         return response.text
     except:
         return "i encountered an error with my optics"
+
+def get_decision(Pcommand):
+    response = brain(Pcommand)
+    action_target = []
+    try:
+        decision = json.loads(response)
+        action_target.append(decision.get("action", "general_chat"))
+        action_target.append(decision.get("target", "I am sorry I made a mistake"))
+        return action_target
+    except json.JSONDecodeError:
+        return ["general_chat", "I am sorry but i am having connection issues"]
 
 def testing_brain(Pcommand):
     return {"action": "set_alarm", "target": "00:14"}

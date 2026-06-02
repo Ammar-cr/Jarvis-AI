@@ -4,7 +4,7 @@ os.environ["HF_HUB_DISABLE_SYMLINKS_WARNINGS"] = "1"
 warnings.filterwarnings("ignore", category=UserWarning)
 import system_controls
 from communication import speak, listen, acknowledgment, wait_for_wake_word
-from brain import brain, testing_brain, image_recognition
+from brain import get_decision, image_recognition
 import alarm_engine
 import app_manager
 import sys
@@ -27,11 +27,10 @@ if __name__ == '__main__':
                 print("No command detected going in standby mode")
                 break
             print("Working on your command")
-            decision = brain(command)
-            #decision = testing_brain(command)
+            decision = get_decision(command)
             print(f"this is for debugging{decision}")
-            action = decision.get("action")
-            target = decision.get("target")
+            action = decision[0]
+            target = decision[1]
             if action == "get_weather":
                 speak(f"I am checking the weather for {target}")
                 fetched_weather = app_manager.weather(target)
