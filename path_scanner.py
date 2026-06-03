@@ -24,7 +24,7 @@ def build_app_registry():
     user_profile = os.environ.get("USERPROFILE")
     search_directories = [
         os.environ.get("PROGRAMFILES"),
-        os.environ["PROGRAMFILES(X86)"],
+        os.environ.get("PROGRAMFILES(X86)"),
         os.path.join(user_profile,"AppData", "Local"),
         os.path.join(user_profile,"AppData", "Roaming")
     ]
