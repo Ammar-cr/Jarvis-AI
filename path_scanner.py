@@ -20,7 +20,7 @@ TARGET_PROGRAMS = {
 
 def build_app_registry():
     print("First boot detected scanning system for applications")
-    start_time = time.time()
+    start_time = time.perf_counter()
     user_profile = os.environ.get("USERPROFILE")
     search_directories = [
         os.environ.get("PROGRAMFILES"),
@@ -47,7 +47,7 @@ def build_app_registry():
             break
     with open(REGISTRY_FILE, "w") as f:
         json.dump(found_apps, f, indent=4)
-    print(f"Registry built in {round(time.time() - start_time, 1)} seconds")
+    print(f"Registry built in {round(time.perf_counter() - start_time, 1)} seconds")
     return found_apps
 def load_apps_registry():
     if not os.path.exists(REGISTRY_FILE):
