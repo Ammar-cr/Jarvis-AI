@@ -67,16 +67,17 @@ You must ONLY reply in a valid JSON object. Do not wrap your response in markdow
     "target": "extracted_target_based_on_rules"
 }
 """
+ROUTER_MODEL = "gemini-3.5-flash-lite"
+VISION_MODEL = "gemini-helium"
 brain_config = types.GenerateContentConfig(system_instruction=prompt, response_mime_type="application/json")
-chat_session = client.chats.create(model="gemini-2.5-flash", config=brain_config)
+chat_session = client.chats.create(model=ROUTER_MODEL, config=brain_config)
 last_interaction_time = time.time()
 def brain(Pcommand):
     global last_interaction_time, chat_session
     current_time = time.time()
     if (current_time - last_interaction_time) >= 900:
         print("it has been 15 minutes since the last command. Wiping context...")
-        chat_session = client.chats.create(model="gemini-2.5-flash", config=brain_config)
-        last_interaction_time = current_time
+        chat_session = client.chats.create(model=ROUTER_MODEL, config=brain_config)
     last_interaction_time = current_time
     try:
         response = chat_session.send_message(Pcommand)
@@ -88,30 +89,32 @@ def brain(Pcommand):
 
 def image_recognition(query, image_path):
     try:
-        img = Image.open(image_path)
-        vision_prompt = f"""
-                You are Jarvis, an AI assistant looking through a computer screen.
-                The user has asked you: "{query}"
-
-                CRITICAL RULES FOR YOUR RESPONSE:
-                1. Speak naturally and conversationally.
-                2. Keep it concise. Summarize the main focal point of the screen. Ignore background clutter, taskbars, or tiny text unless specifically asked.
-                3. ABSOLUTELY NO MARKDOWN. Do not use asterisks (*), hashtags (#), or dashes (-). 
-                4. Spell out numbers or symbols exactly as they should be spoken out loud.
-                """
-        response = client.models.generate_content(model="gemini-2.5-flash", contents=[vision_prompt, img])
-        return response.text
-    except:
+        with Image.open(image_path) as img:
+            vision_prompt = f"""
+                    You are Jarvis, an AI assistant looking through a computer screen.
+                    The user has asked you: "{query}"
+    
+                    CRITICAL RULES FOR YOUR RESPONSE:
+                    1. Speak naturally and conversationally.
+                    2. Keep it concise. Summarize the main focal point of the screen. Ignore background clutter, taskbars, or tiny text unless specifically asked.
+                    3. ABSOLUTELY NO MARKDOWN. Do not use asterisks (*), hashtags (#), or dashes (-). 
+                    4. Spell out numbers or symbols exactly as they should be spoken out loud.
+                    """
+            vision_config = types.GenerateContentConfig(thinking_config=types.ThinkingConfig(thinking_level="low"))
+            response = client.models.generate_content(model=VISION_MODEL, contents=[vision_prompt, img], config=vision_config)
+            return response.text
+    except Exception as e:
+        print(f"Vision Error: {e}")
         return "i encountered an error with my optics"
 
 def get_decision(Pcommand):
     response = brain(Pcommand)
-    action_target = []
     try:
         decision = json.loads(response)
-        action_target.append(decision.get("action", "general_chat"))
-        action_target.append(decision.get("target", "I am sorry I made a mistake"))
-        return action_target
+        return [
+            decision.get("action", "general_chat"),
+            decision.get("target", "I am sorry I made a mistake")
+        ]
     except json.JSONDecodeError:
         return ["general_chat", "I am sorry but i am having connection issues"]
 

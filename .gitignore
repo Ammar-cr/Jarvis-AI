@@ -3,8 +3,9 @@
 __pycache__/
 config.json
 apps.json
-sandbox.py
-test.json
 build/
 dist/
 *.spec
+kokoro-v1.0.onnx
+voices-v1.0.bin
+whisper-base.en/
