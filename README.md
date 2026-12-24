@@ -1,126 +1,98 @@
-# J.A.R.V.I.S. — Local Voice-Controlled AI Desktop Assistant
+# J.A.R.V.I.S. — Windows Voice-Controlled Assistant
 
-A modular, low-latency Windows desktop assistant built in Python. J.A.R.V.I.S. combines a **100% offline voice pipeline** (wake-word detection, speech-to-text, and neural text-to-speech) with **Google Gemini** for structured JSON intent routing, natural conversation, and real-time screen-capture analysis.
+J.A.R.V.I.S. is a Python desktop assistant for Windows. It listens for a wake word, transcribes commands locally, routes requests through Google Gemini, and speaks responses using a local text-to-speech model. Gemini and OpenWeatherMap features require an internet connection and API keys.
 
----
+## Features
 
-## Key Features
+- Local wake-word detection with `openwakeword` and `hey_jarvis_v0.1.onnx`.
+- Local speech recognition with Faster-Whisper (`whisper-base.en`) and local speech output with Kokoro (`bm_george`, British English).
+- Gemini-powered conversation, command routing, and screen-image analysis.
+- Application launching, YouTube search/playback, weather, date/time, alarms, PC locking, and volume/brightness controls.
+- Optional Windows executable packaging with PyInstaller.
 
-* **Offline Wake-Word Detection:** Listens continuously in the background for *"Hey Jarvis"* using `openwakeword` (`hey_jarvis_v0.1.onnx`) with minimal CPU overhead.
-* **Local Speech-to-Text (STT):** Transcribes voice commands offline via `faster-whisper` (`whisper-base.en`, `int8` quantized on CPU) with Silero Voice Activity Detection (`vad_filter=True`).
-* **Offline Neural Text-to-Speech (TTS):** Generates natural British English speech locally using `kokoro-onnx` (`bm_george`) and streams PCM audio directly through `pyaudio`—zero cloud TTS latency or temp audio files.
-* **AI Intent Routing & Screen Vision:**
-  * Uses **`gemini-3.5-flash-lite`** to classify spoken commands into structured JSON actions or answer general queries.
-  * Uses **`gemini-helium`** to capture and analyze the active screen for visual Q&A and on-screen debugging.
-* **Smart Application Discovery & Launcher:** Automatically indexes installed Windows applications on first run (`apps.json`) for instant voice-triggered launching.
-* **Windows System Controls & Alarms:** Adjusts system controls, plays audio cues (`ding.wav`), and runs background alarms (`alarm.mp3`) without blocking the main voice loop.
-* **Live Weather Updates:** Fetches current local weather conditions via the OpenWeatherMap API.
-* **Standalone `.exe` Packaging:** Built with PyInstaller resource path resolution (`get_resource_path`) so the entire assistant and its local AI models can be bundled into a portable Windows build.
+## Requirements
 
----
+- Windows 10 or 11.
+- Python and the packages listed in `requirements.txt`.
+- A microphone and speakers or headphones.
+- A Google Gemini API key. An OpenWeatherMap API key is only needed for weather requests.
+- The local voice model files listed in the setup steps below.
 
-## Project Architecture
+## Setup
 
-```text
-PythonProject5/
-├── main.py                 # Entry point and main wake -> listen -> route -> respond loop
-├── brain.py                # Gemini JSON intent router and screen-capture vision handler
-├── communication.py        # Offline audio I/O: openwakeword, faster-whisper, and kokoro-onnx
-├── app_manager.py          # Application launching and OpenWeatherMap integration
-├── path_scanner.py         # Windows directory scanner that caches app paths into apps.json
-├── system_controls.py      # OS-level Windows hardware and system control actions
-├── alarm_engine.py         # Background alarm scheduling and audio playback
-├── config.py               # API key and user configuration loader/initializer
-├── utility.py              # Path resolution helpers (supports both script and PyInstaller modes)
-├── hey_jarvis_v0.1.onnx    # Wake-word ONNX model
-├── ding.wav                # Wake-word acknowledgment sound
-├── alarm.mp3               # Alarm ringtone
-└── requirements.txt        # Python package dependencies
-```
-
----
-
-## Prerequisites
-
-* **OS:** Windows 10 or Windows 11
-* **Python:** Python 3.10 – 3.12
-* **Hardware:** Working microphone and speakers/headphones
-* **API Keys:**
-  * [Google AI Studio API Key](https://aistudio.google.com/) (for Gemini intent routing and screen analysis)
-  * [OpenWeatherMap API Key](https://openweathermap.org/api) (for weather queries)
-
----
-
-## Installation & Setup
-
-### 1. Clone the Repository & Create a Virtual Environment
+Run these commands in PowerShell:
 
 ```powershell
-git clone [https://github.com/](https://github.com/)<your-username>/<your-repo-name>.git
-cd <your-repo-name>
+git clone https://github.com/Ammar-cr/Jarvis-AI.git
+cd Jarvis-AI
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-```
-
-### 2. Install Python Dependencies
-
-```powershell
 python -m pip install -r requirements.txt
 ```
 
-### 3. Download the Offline Voice & STT Models
+### Download the local models
 
-Because the neural model weights exceed GitHub's 100 MB file limit, download them directly into the project root before running J.A.R.V.I.S.:
+Download these files into the repository root. The wake-word model and audio files are already included in the repository; the larger Kokoro and Whisper model files are not.
 
 ```powershell
-# Kokoro TTS v1.0 model (~326 MB) & voice pack (~28 MB)
-curl.exe -L -o kokoro-v1.0.onnx [https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.onnx](https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.onnx)
-curl.exe -L -o voices-v1.0.bin [https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/voices-v1.0.bin](https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/voices-v1.0.bin)
+curl.exe -L -o kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.onnx
+curl.exe -L -o voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/voices-v1.0.bin
 
-# Faster-Whisper base.en local model (~148 MB)
-mkdir whisper-base.en
-curl.exe -L -o whisper-base.en\config.json [https://huggingface.co/Systran/faster-whisper-base.en/resolve/main/config.json](https://huggingface.co/Systran/faster-whisper-base.en/resolve/main/config.json)
-curl.exe -L -o whisper-base.en\tokenizer.json [https://huggingface.co/Systran/faster-whisper-base.en/resolve/main/tokenizer.json](https://huggingface.co/Systran/faster-whisper-base.en/resolve/main/tokenizer.json)
-curl.exe -L -o whisper-base.en\vocabulary.txt [https://huggingface.co/Systran/faster-whisper-base.en/resolve/main/vocabulary.txt](https://huggingface.co/Systran/faster-whisper-base.en/resolve/main/vocabulary.txt)
-curl.exe -L -o whisper-base.en\model.bin [https://huggingface.co/Systran/faster-whisper-base.en/resolve/main/model.bin](https://huggingface.co/Systran/faster-whisper-base.en/resolve/main/model.bin)
+New-Item -ItemType Directory -Force whisper-base.en | Out-Null
+curl.exe -L -o whisper-base.en\config.json https://huggingface.co/Systran/faster-whisper-base.en/resolve/main/config.json
+curl.exe -L -o whisper-base.en\tokenizer.json https://huggingface.co/Systran/faster-whisper-base.en/resolve/main/tokenizer.json
+curl.exe -L -o whisper-base.en\vocabulary.txt https://huggingface.co/Systran/faster-whisper-base.en/resolve/main/vocabulary.txt
+curl.exe -L -o whisper-base.en\model.bin https://huggingface.co/Systran/faster-whisper-base.en/resolve/main/model.bin
 ```
 
-### 4. Configure API Keys
+### Configure API keys
 
-Run `python main.py` once to generate `config.json` automatically via console prompts, or create `config.json` manually in the project root:
-
-```json
-{
-  "gemini_key": "YOUR_GEMINI_API_KEY",
-  "weather_key": "YOUR_OPENWEATHERMAP_API_KEY",
-  "city": "YourCity"
-}
-```
-
----
-
-## Usage
-
-Start the assistant:
+Start the assistant from the repository directory:
 
 ```powershell
 python main.py
 ```
 
-Once J.A.R.V.I.S. announces that systems are online, say **"Hey Jarvis"**, wait for the confirmation chime, and speak a command:
+On the first launch, J.A.R.V.I.S. prompts in the console for the Gemini API key and the OpenWeatherMap API key, then saves them in `config.json` in the current working directory. It does **not** ask for a city, and no city setting is used. For a weather request, say the city in the command, for example, “What is the weather in London?” The weather key is only used for weather requests.
 
-* **App Launching:** *"Open Chrome"*, *"Launch Visual Studio Code"*, *"Open Calculator"*
-* **Screen Analysis:** *"Look at my screen and explain this error"*, *"What's on my screen right now?"*
-* **Alarms:** *"Set an alarm for 7:30 AM"*
-* **Weather:** *"What's the weather like today?"*
-* **System Controls:** *"Increase the volume"*, *"Mute audio"*, *"Take a screenshot"*
-* **General Assistant:** *"Explain binary search trees briefly"*
+The local voice models must be downloaded before the first launch; the assistant loads them during startup, before it can prompt for keys.
 
----
+## Run and use
 
-## Building a Standalone Windows Executable
+Launch `python main.py`, wait for the startup message, then say **“Hey Jarvis”**. After the chime and “Yes sir,” speak a command. Examples:
 
-To package J.A.R.V.I.S. with all offline models into a standalone folder (`dist\Jarvis\Jarvis.exe`) using PyInstaller:
+- “Open Chrome” or “Open Calculator”
+- “Play Bohemian Rhapsody on YouTube” or “Search YouTube for Python tutorials”
+- “What is the weather in Toronto?”
+- “What time is it?” or “What is today’s date?”
+- “Set an alarm for 7:30 AM” — alarms use local time; press **Esc** to silence a ringing alarm.
+- “Set the volume to 40,” “Mute the audio,” “Set brightness to 70,” or “Lock my PC”
+- “Look at my screen and explain this error”
+- Ask a general question or say “bye” to exit
+
+Weather requires a city name in the spoken request. The screen-analysis command captures the current screen and sends the image with your question to Gemini.
+
+On first startup, the application also scans common Windows application folders and creates `apps.json` for application lookup. The scan only covers the directories and application names configured in `path_scanner.py`.
+
+## Project files
+
+| File | Purpose |
+| --- | --- |
+| `main.py` | Wake/listen/route/respond loop and supported actions |
+| `communication.py` | Wake-word detection, local speech recognition, and local speech output |
+| `brain.py` | Gemini command routing, conversation, and screen analysis |
+| `config.py` | Reads or prompts for the two API keys |
+| `app_manager.py` | App launching, YouTube, weather, date/time, and screenshots |
+| `path_scanner.py` | Builds and reads the local `apps.json` application registry |
+| `alarm_engine.py` | Background alarm scheduling and playback |
+| `system_controls.py` | Windows lock, volume, and brightness controls |
+| `utility.py` | Resolves bundled resource paths for PyInstaller |
+| `requirements.txt` | Python package versions |
+| `hey_jarvis_v0.1.onnx`, `ding.wav`, `alarm.mp3` | Wake-word model and audio assets tracked in the repository |
+
+## Build a Windows executable
+
+After downloading the local models and installing the dependencies, run this from the repository root in PowerShell:
 
 ```powershell
 pyinstaller --noconfirm --onedir --console --name "Jarvis" `
@@ -138,9 +110,7 @@ pyinstaller --noconfirm --onedir --console --name "Jarvis" `
   main.py
 ```
 
-Place `config.json` inside `dist\Jarvis\` alongside `Jarvis.exe` before launching.
-
----
+The executable is created under `dist\Jarvis`. Run it with `dist\Jarvis` as the working directory so the generated `config.json` and `apps.json` are stored there.
 
 ## Author
 
