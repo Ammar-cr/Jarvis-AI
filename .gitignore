@@ -1,11 +1,19 @@
-.idea/
+# Virtual environment & Python cache
 .venv/
 __pycache__/
-config.json
-apps.json
+*.pyc
+
+# PyInstaller build outputs
 build/
 dist/
 *.spec
+
+# Large offline voice & STT models
 kokoro-v1.0.onnx
 voices-v1.0.bin
 whisper-base.en/
+whisper-small/
+
+# Local secrets & machine-specific app paths
+config.json
+apps.json

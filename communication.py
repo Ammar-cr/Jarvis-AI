@@ -18,7 +18,7 @@ wake_model = Model(wakeword_models=[jarvis_model_path], inference_framework="onn
 
 print("Loading Whisper STT...")
 whisper_model = WhisperModel(
-    get_resource_path("whisper-base.en"), device="cpu", compute_type="int8"
+    get_resource_path("whisper-small"), device="cpu", compute_type="int8"
 )
 
 print("Loading Kokoro TTS...")
@@ -91,7 +91,7 @@ def listen():
             print("recognizing...")
             raw_data = np.frombuffer(audio.get_raw_data(), dtype=np.int16)
             audio_np = raw_data.astype(np.float32) / 32768.0
-            segments, info = whisper_model.transcribe(audio_np, beam_size=5, vad_filter=True)
+            segments, info = whisper_model.transcribe(audio_np, beam_size=5, language="en", vad_filter=True)
             command = "".join([segment.text for segment in segments]).strip().lower()
             print(command)
             return command
